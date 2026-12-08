@@ -11,6 +11,8 @@ import { formatDateShortYear, formatTime, formatTimeStatusLabel, getTimeStatusCo
 import { formatCompletionPercent, getPerformanceMeta, isSyntheticRating } from '../../utils/taskDisplay.js';
 import { repairFileName } from '../../utils/fileName.js';
 import ReceiptDetailRow from './ReceiptDetailRow.jsx';
+import MostImportantBadge from './MostImportantBadge.jsx';
+import { isMostImportant } from '../../utils/mostImportant.js';
 
 const TH_CLASS = 'whitespace-nowrap px-3 py-2 text-start font-medium';
 const TD_CLASS = 'whitespace-nowrap px-3 py-2';
@@ -54,6 +56,14 @@ const PreviousUpdatesContent = forwardRef(function PreviousUpdatesContent({ task
         <LoadingPhrase label="کام کی تفصیل لوڈ ہو رہی ہے…" />
       ) : (
         <>
+          {/* "انتہائی اہم" — on screen only: marked data-export-exclude, so the Task Details PNG
+              export stays exactly as it was. */}
+          {isMostImportant(task) && (
+            <div className="flex" data-export-exclude="">
+              <MostImportantBadge />
+            </div>
+          )}
+
           {/* Prompt 5A.2 — 5-column summary table directly below the heading: کام کوڈ, کام, آخری
               تاریخ, باقی دن (Time Status), تکمیل فیصد. */}
           <div className="overflow-x-auto rounded-lg border border-brand/30">

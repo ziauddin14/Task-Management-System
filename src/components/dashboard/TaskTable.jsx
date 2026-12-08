@@ -8,6 +8,8 @@ import Pagination from '../common/Pagination.jsx';
 import SyntheticBadge from './SyntheticBadge.jsx';
 import ReceiptStatus from '../task/ReceiptStatus.jsx';
 import AcknowledgeButton, { ReceiptDoneChip } from '../task/AcknowledgeButton.jsx';
+import MostImportantBadge from '../task/MostImportantBadge.jsx';
+import { isMostImportant } from '../../utils/mostImportant.js';
 import { useFloatingMenu } from '../../hooks/useFloatingMenu.js';
 import { COLUMN_DEFINITIONS } from '../../utils/dashboardColumns.js';
 import { formatDateShortYear, formatTimeStatusLabel, getTimeStatusColorClass } from '../../utils/formatDate.js';
@@ -308,6 +310,7 @@ function TaskTable({
                   <tr key={task.id} className="border-t border-tk-line-row transition-colors hover:bg-tk-hover motion-reduce:transition-none">
                     <td className={`${TD_CLASS} font-mono text-tk-muted`}>{task.codeNumber}</td>
                     <td className="min-w-[200px] max-w-[340px] px-3 py-[14px] text-[14px] font-semibold leading-tk-label" title={task.title}>
+                      {isMostImportant(task) && <MostImportantBadge className="mb-[4px]" />}
                       <span className="line-clamp-2">{task.title}</span>
                     </td>
                     {isVisible('assignees') && (

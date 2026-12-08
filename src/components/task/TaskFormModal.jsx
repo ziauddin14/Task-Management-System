@@ -43,6 +43,8 @@ function buildSchema(mode) {
         if (mode !== 'create') return true;
         return startOfDay(value) >= startOfDay(new Date());
       }, 'آخری تاریخ آج یا اس کے بعد کی ہونی چاہیے'),
+    // "انتہائی اہم کام" — the admin's label (the form is admin-only). Changes nothing else.
+    isMostImportant: z.boolean(),
   });
 }
 
@@ -77,7 +79,7 @@ function TaskFormModal({ isOpen, onClose, mode, task }) {
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { title: '', assignees: [], responsibility: '', deadline: '' },
+    defaultValues: { title: '', assignees: [], responsibility: '', deadline: '', isMostImportant: false },
   });
 
   useEffect(() => {
@@ -88,9 +90,10 @@ function TaskFormModal({ isOpen, onClose, mode, task }) {
         assignees: (task.assignees || []).map((person) => person.id),
         responsibility: task.responsibility,
         deadline: task.deadline ? task.deadline.slice(0, 10) : '',
+        isMostImportant: task.isMostImportant === true,
       });
     } else {
-      reset({ title: '', assignees: [], responsibility: '', deadline: '' });
+      reset({ title: '', assignees: [], responsibility: '', deadline: '', isMostImportant: false });
     }
     setAssigneeSearch('');
   }, [isOpen, isEdit, task, reset]);
@@ -102,6 +105,11 @@ function TaskFormModal({ isOpen, onClose, mode, task }) {
       responsibility: values.responsibility,
       deadline: values.deadline,
     };
+    // "انتہائی اہم کام" is sent only when it means something: a new task only when ticked, an edit
+    // only when it changed — so saving an old task without touching the box adds nothing to it.
+    if (isEdit ? values.isMostImportant !== (task?.isMostImportant === true) : values.isMostImportant) {
+      payload.isMostImportant = values.isMostImportant;
+    }
     try {
       await mutation.mutateAsync(payload);
     } catch {
@@ -279,6 +287,16 @@ function TaskFormModal({ isOpen, onClose, mode, task }) {
                 </p>
               )}
             </div>
+
+            {/* "انتہائی اہم کام" — marks the task with the red "انتہائی اہم" tag and puts it in the
+                most-important report. Nothing else about the task changes. */}
+            <label
+              htmlFor="task-most-important"
+              className="flex min-h-[44px] cursor-pointer items-center gap-[10px] rounded-tk-input border border-tk-line px-3 text-[14px] font-semibold text-tk-ink hover:bg-tk-surface max-md:min-h-tk-touch"
+            >
+              <input id="task-most-important" type="checkbox" {...register('isMostImportant')} className="h-5 w-5 shrink-0 accent-red-600" />
+              انتہائی اہم کام
+            </label>
           </div>
 
           {/* While the user list loads, the loading phrase takes a row of its own under the

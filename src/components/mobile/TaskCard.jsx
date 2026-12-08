@@ -7,6 +7,8 @@ import { getRatingTone, getStatusTone } from '../../utils/mobileTheme.js';
 import { canAcknowledge, isAcknowledged } from '../../utils/taskReceipt.js';
 import ReceiptStatus from '../task/ReceiptStatus.jsx';
 import AcknowledgeButton, { ReceiptDoneChip } from '../task/AcknowledgeButton.jsx';
+import MostImportantBadge from '../task/MostImportantBadge.jsx';
+import { isMostImportant } from '../../utils/mostImportant.js';
 
 const CHIP_CLASS = 'whitespace-nowrap rounded-tk-pill px-[10px] text-[12px] leading-[2.3]';
 // One task as a card — the phone's replacement for a row of the desktop table.
@@ -54,6 +56,12 @@ function TaskCard({ task, onOpen, isAdmin = false }) {
           {task.codeNumber}
         </span>
       </div>
+
+      {isMostImportant(task) && (
+        <div className="flex">
+          <MostImportantBadge />
+        </div>
+      )}
 
       <h3 className="text-[16px] font-semibold leading-tk-label">
         <button
