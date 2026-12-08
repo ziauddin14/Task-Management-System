@@ -16,6 +16,14 @@ export async function exportUserSummary(params) {
   return response.data; // Blob, handed to file-saver
 }
 
+// GET /reports/most-important — Admin only. params: the dashboard's current filters (as for
+// exportReport, minus page/limit) plus { format: 'pdf' | 'jpeg' }. Only tasks marked
+// "انتہائی اہم کام" among them are in the report.
+export async function exportMostImportantReport(params) {
+  const response = await apiClient.get('/reports/most-important', { params, responseType: 'blob' });
+  return response.data; // Blob, handed to file-saver
+}
+
 // POST /admin/trigger-reminders — docs/05-apis.md §10, Admin only.
 export async function triggerReminders() {
   const response = await apiClient.post('/admin/trigger-reminders');

@@ -8,6 +8,8 @@ import { getRatingTone, getStatusTone } from '../../utils/mobileTheme.js';
 import { RECEIPT_TEXT, canAcknowledge, isAcknowledged, receiptSummary } from '../../utils/taskReceipt.js';
 import ReceiptStatus, { ReceiptPeopleList } from '../task/ReceiptStatus.jsx';
 import AcknowledgeButton, { ReceiptDoneChip } from '../task/AcknowledgeButton.jsx';
+import MostImportantBadge from '../task/MostImportantBadge.jsx';
+import { isMostImportant } from '../../utils/mostImportant.js';
 
 const CHIP_CLASS = 'whitespace-nowrap rounded-tk-pill px-[10px] text-[12px] leading-[2.3]';
 const ACTION_CLASS =
@@ -67,6 +69,7 @@ function TaskActionSheet({ task, onClose, isAdmin, onUpdate, onViewUpdates, onEd
     <BottomSheet isOpen onClose={onClose} title={`کام ${task.codeNumber}`}>
       <div className="flex flex-col gap-tk-gap">
         <div className="flex flex-wrap items-center gap-tk-gap-sm">
+          {isMostImportant(task) && <MostImportantBadge />}
           <span className={clsx(CHIP_CLASS, statusTone.chip)}>{statusMeta.label}</span>
           {ratingTone && <span className={clsx(CHIP_CLASS, ratingTone.chip, isSynthetic && 'border border-dashed border-current')}>{ratingMeta.label}</span>}
           {isSynthetic && (

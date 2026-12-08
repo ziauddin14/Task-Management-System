@@ -10,6 +10,8 @@ import { useDashboardSummary } from '../hooks/useDashboardSummary.js';
 import { useColumnVisibility } from '../hooks/useColumnVisibility.js';
 import { useExportReport } from '../hooks/useExportReport.js';
 import { useTriggerReminders } from '../hooks/useTriggerReminders.js';
+import { useExportMostImportantReport } from '../hooks/useExportMostImportantReport.js';
+import MostImportantReportMenu from '../components/reports/MostImportantReportMenu.jsx';
 import QualityHero from '../components/dashboard/QualityHero.jsx';
 import StatusDonut from '../components/dashboard/StatusDonut.jsx';
 import StatusTileRow from '../components/dashboard/StatusTileRow.jsx';
@@ -94,6 +96,7 @@ function DashboardPage({ view = 'dashboard' }) {
   // a user-chosen column set.
   const columnVisibility = useColumnVisibility(COLUMN_STORAGE_KEY, COLUMN_DEFINITIONS);
   const exportReportHook = useExportReport();
+  const mostImportantReportHook = useExportMostImportantReport();
   const triggerRemindersMutation = useTriggerReminders();
 
   function handleKpiClick(paramKey, value) {
@@ -112,6 +115,14 @@ function DashboardPage({ view = 'dashboard' }) {
     // eslint-disable-next-line no-unused-vars
     const { page: _page, limit: _limit, ...taskFilters } = apiFilters;
     return exportReportHook.run({ ...taskFilters, format, lastUpdateOnly });
+  }
+
+  // "انتہائی اہم کاموں کی رپورٹ" (Admin) — the same current filters as the export above (e.g. the
+  // chosen ذمہ دار), PDF or JPEG; the server keeps only the tasks marked "انتہائی اہم کام".
+  function handleMostImportantReport(format) {
+    // eslint-disable-next-line no-unused-vars
+    const { page: _page, limit: _limit, ...taskFilters } = apiFilters;
+    return mostImportantReportHook.run({ ...taskFilters, format });
   }
 
   // Every dialog the page can open. Rendered identically by the desktop layout and by both mobile
@@ -203,6 +214,14 @@ function DashboardPage({ view = 'dashboard' }) {
         <PageActions>
           <ExportMenu mode="dashboard" onExport={handleDashboardExport} isLoading={exportReportHook.isLoading} variant="menuItem" />
           {isAdmin && (
+            <MostImportantReportMenu
+              variant="menuItem"
+              onExport={handleMostImportantReport}
+              isLoading={mostImportantReportHook.isLoading}
+              onDone={dismissPageActions}
+            />
+          )}
+          {isAdmin && (
             <BusyRegion lineClassName="">
               <BusyButton
                 onClick={() => triggerRemindersMutation.mutate()}
@@ -260,6 +279,7 @@ function DashboardPage({ view = 'dashboard' }) {
                 السلام علیکم{user?.name ? `، ${user.name}` : ''} — آج کی کارکردگی ایک نظر میں
               </p>
             </div>
+            {isAdmin && <MostImportantReportMenu onExport={handleMostImportantReport} isLoading={mostImportantReportHook.isLoading} />}
             {isAdmin && (
               <BusyButton
                 onClick={() => triggerRemindersMutation.mutate()}
